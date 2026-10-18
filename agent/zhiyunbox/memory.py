@@ -18,7 +18,7 @@ from .models import MemoryProjection, now_iso
 _QWENPAW_IMPORT_ERROR = ""
 try:  # 真实框架可用时走 ReMe
     from qwenpaw.agents.memory.reme_light_memory_manager import ReMeLightMemoryManager  # type: ignore
-except Exception as exc:  # pragma: no cover - 取决于是否安装框架
+except Exception as exc:
     ReMeLightMemoryManager = None  # type: ignore
     _QWENPAW_IMPORT_ERROR = str(exc)
 
@@ -99,7 +99,7 @@ class MemoryAdapter:
         degraded-> 没有记忆后端（或后端不可用）：本地可落盘可检索，
                    但绝不冒充"已进入记忆后端"
         saved   -> 本地 vault 已落盘；后端是否存在、是否召回，由
-                   record_verified 单独验证后才可能升级
+                   record_verified 核对写入和召回后更新索引状态
         indexed -> 指定后端检索召回验证通过（唯一能叫"已索引"的状态）
 
         不能只因为"构造了一个 ReMe 实例"就标 indexed，
@@ -170,7 +170,7 @@ class MemoryAdapter:
     def record_verified(self, text: str, *, watch_id: str = "", scope: str = "watch",
                         source_event_id: str = "", business_version: int = 0,
                         kind: str = "") -> dict[str, Any]:
-        """写入并逐项验证，返回真实状态与各项证据，不把替身当真实端到端。
+        """写入记忆并逐项核对，返回状态与关联证据。
 
         返回 breakdown：
         local_disk            本地 vault 是否落盘

@@ -191,7 +191,7 @@ def parse_understanding(payload: dict[str, Any], registry: SubjectRegistry,
 
 
 # --------------------------------------------------------------------------
-# 离线解析型理解（无模型凭据或回归测试使用）
+# 离线需求解析
 # --------------------------------------------------------------------------
 _COND_PATTERNS: list[tuple[re.Pattern[str], ConditionMode]] = [
     (re.compile(r"(有|出现|拿到).{0,8}(收入(证据|贡献)?|营收).{0,6}(提醒|通知|告诉我)"), ConditionMode.INCOME_EVIDENCE),

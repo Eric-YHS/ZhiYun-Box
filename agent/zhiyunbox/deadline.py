@@ -34,8 +34,7 @@ _IO_CAPACITY = threading.BoundedSemaphore(16)
 def accepts_timeout(fn: Callable[..., Any]) -> bool:
     """fn 是否显式接受 timeout 关键字。
 
-    只有显式命名参数才传入截止时间；只带 **kwargs 的替身不传（线程等待
-    兜底约束），避免把意外关键字塞给不理解它的实现。
+    显式声明 timeout 的实现接收剩余时限；其余实现通过线程等待控制截止时间。
     """
     try:
         sig = inspect.signature(fn)
@@ -121,7 +120,7 @@ def call_within_budget(fn: Callable[..., Any], *args: Any,
 def io_timeout(budget: Any, per_tool_seconds: float) -> float:
     """一次外部调用的截止时间 = min(单次时限, 剩余总时限)。
 
-    budget 为 None 时只受单次时限约束（离线测试替身场景）。
+    budget 为 None 时使用单次调用时限。
     返回 <= 0 表示预算已经用尽，调用方不得发起调用。
     """
     remaining = float(per_tool_seconds)

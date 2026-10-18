@@ -45,7 +45,7 @@ from .react import unread_document_ids
 from .storage import NotFound, Store
 from .timeutil import period_bounds
 # 在导入期完成 QwenPaw/AgentScope 的加载：框架启动成本不能挤占每轮取证的
-# 总时限预算（否则极小预算的回归会还没开始调用工具就超时）
+# 总时限预算。
 from .framework import run_retrieval  # noqa: E402
 
 RETRY_BACKOFF_MINUTES = [5, 15, 60, 240]

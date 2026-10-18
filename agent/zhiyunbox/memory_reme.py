@@ -110,7 +110,7 @@ class ReMeBm25Backend:
         self.workspace.mkdir(parents=True, exist_ok=True)
         try:
             from reme import ReMe
-        except Exception as exc:  # pragma: no cover - 取决于环境
+        except Exception as exc:
             self.status = f"degraded:reme_import({type(exc).__name__})"
             self.error = str(exc)[:200]
             return self.stats()

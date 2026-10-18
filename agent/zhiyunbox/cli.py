@@ -43,7 +43,7 @@ def _flag_bool(value: str) -> bool:
 _CONTEXT_FLAGS = {
     "root": ("root", str), "db": ("db_path", str), "owner": ("owner_id", str),
     "provider": ("model_provider", str), "source": ("source_mode", str),
-    "corpus": ("corpus_dir", str), "replay": ("replay_path", str),
+    "corpus": ("corpus_dir", str),
     "memory": ("memory_enabled", _flag_bool), "memory_backend": ("memory_backend", str),
     "memory_dir": ("memory_working_dir", str), "memory_agent": ("memory_agent_id", str),
     "announcement_registry": ("announcement_registry", str), "announcement_dir": ("announcement_dir", str),
@@ -65,7 +65,7 @@ def _context_args(ctx) -> list[str]:
         value = getattr(ctx.settings, field)
         if isinstance(value, Path):
             value = value.resolve()
-        if flag == "provider" and ctx.model.name in ("heuristic", "replay", "openai_compat"):
+        if flag == "provider" and ctx.model.name in ("heuristic", "openai_compat"):
             value = ctx.model.name
         value = int(value) if isinstance(value, bool) else value if value is not None else ""
         values.append(f"--{flag.replace('_', '-')}={value}")

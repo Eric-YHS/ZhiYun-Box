@@ -22,7 +22,7 @@ def _env(name: str, default: str | None = None) -> str | None:
 
 # 路径型字段：外部覆盖（CLI --db/--corpus 等传进来的是字符串）必须归一成 Path，
 # 否则 ensure_dirs / Store 这些下游拿到 str 就会在 .parent 上炸
-_PATH_FIELDS = ("root", "db_path", "corpus_dir", "replay_path", "memory_working_dir",
+_PATH_FIELDS = ("root", "db_path", "corpus_dir", "memory_working_dir",
                 "announcement_registry", "announcement_dir")
 
 
@@ -34,8 +34,6 @@ class Settings:
     db_path: Path | None = None
     # 受控资料
     corpus_dir: Path | None = None
-    # 模型回放（回归测试用）
-    replay_path: Path | None = None
 
     # 身份与调度
     owner_id: str = "local-user"
@@ -43,7 +41,7 @@ class Settings:
     default_cron: str = "30 19 * * *"
 
     # 模型接入
-    model_provider: str = "auto"  # auto | openai_compat | replay | none
+    model_provider: str = "auto"  # auto | openai_compat | heuristic | none
     model_base_url: str | None = None
     model_name: str | None = None
     api_key_env: str = "ZHIYUNBOX_API_KEY"
@@ -85,9 +83,6 @@ class Settings:
         s = cls(root=root)
         s.db_path = Path(_env("ZHIYUNBOX_DB", str(root / "data" / "zhiyunbox.db")))
         s.corpus_dir = Path(_env("ZHIYUNBOX_CORPUS", str(root / "data" / "corpus")))
-        s.replay_path = Path(
-            _env("ZHIYUNBOX_REPLAY", str(root / "data" / "replay" / "default.json"))
-        )
         s.owner_id = _env("ZHIYUNBOX_OWNER", "local-user") or "local-user"
         if overrides.get("owner_id") is not None:
             s.owner_id = str(overrides["owner_id"])
@@ -139,12 +134,12 @@ class Settings:
 
     # ---- 模型可用性判定 ----
     def resolved_provider(self) -> str:
-        """auto 时按凭据是否存在决定真实模型或回放。"""
+        """auto 时按凭据是否存在选择接口模型或离线解析模型。"""
         if self.model_provider != "auto":
             return self.model_provider
         if self.has_model_credentials():
             return "openai_compat"
-        # 无凭据时降级为离线解析型模型，保证不依赖模型的工程与测试可继续
+        # 无凭据时使用离线解析模型
         return "heuristic"
 
     def has_model_credentials(self) -> bool:
@@ -172,6 +167,6 @@ class Settings:
         return "；".join(miss)
 
     def ensure_dirs(self) -> None:
-        for p in (self.db_path.parent if self.db_path else None, self.corpus_dir, self.replay_path.parent if self.replay_path else None):
+        for p in (self.db_path.parent if self.db_path else None, self.corpus_dir):
             if p:
                 Path(p).mkdir(parents=True, exist_ok=True)

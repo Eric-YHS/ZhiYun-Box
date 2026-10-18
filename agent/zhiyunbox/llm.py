@@ -1,7 +1,7 @@
 """模型接入。
 
 真实路径：OpenAI 兼容 HTTP 接口（DashScope 兼容模式、vLLM、OpenRouter 等）。
-离线路径：HeuristicModel——不调用外部服务，供无凭据环境与回归测试使用，
+离线路径：HeuristicModel——不调用外部服务，用于无凭据环境的本地体验，
 它执行的是文本解析而不是返回预制答案；真实模型接入后同一链路改走 HTTP。
 """
 from __future__ import annotations
@@ -186,7 +186,7 @@ class OpenAICompatClient:
 class HeuristicModel:
     """离线解析型模型：按规则从文本中抽取结构化内容。
 
-    用途：无模型凭据时让整条链路可运行，以及让回归测试确定性可复现。
+    无模型凭据时，按输入文本解析需求与事实。
     它不是"预制答案"：输入任意文本都会重新解析，未匹配到就返回空字段。
     """
 
@@ -244,5 +244,5 @@ def build_model(settings: Settings) -> ModelClient:
             f"缺少：{settings.missing_model_reason()}。"
             "可设置 ZHIYUNBOX_MODEL_PROVIDER=heuristic 使用离线解析型模型跑通链路。"
         )
-    # auto 且没有凭据：降级，保证不依赖模型的工程与测试能继续跑
+    # auto 且没有凭据时使用离线解析模型
     return HeuristicModel(settings, degraded_reason=settings.missing_model_reason())

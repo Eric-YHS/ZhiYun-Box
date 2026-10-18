@@ -48,7 +48,7 @@ try:  # 真实框架可用时才走 QwenPaw；缺失时明确降级
     from qwenpaw.config.config import AgentProfileConfig
 
     QWENPAW_AVAILABLE = True
-except Exception as exc:  # pragma: no cover - 取决于运行环境
+except Exception as exc:
     QWENPAW_AVAILABLE = False
     _IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
     ReActConfig = None  # type: ignore
@@ -70,11 +70,6 @@ SYSTEM_PROMPT = """你是智云盒 Agent 的取证执行器（QwenPaw ReAct）�
 
 def availability() -> tuple[bool, str]:
     return QWENPAW_AVAILABLE, _IMPORT_ERROR
-
-
-def model_runner_stats() -> dict[str, int]:
-    """模型调用线程的在途与丢弃计数：用于证明不会无限积累、晚回不写库。"""
-    return _ModelCallRunner.stats()
 
 
 def _tool_choice_mode(tool_choice: Any) -> str:
@@ -197,15 +192,6 @@ class _ModelCallRunner:
 
     _lock = threading.Lock()
     _inflight: set[threading.Thread] = set()
-    _spawned = 0
-    _discarded = 0
-
-    @classmethod
-    def stats(cls) -> dict[str, int]:
-        with cls._lock:
-            alive = sum(1 for t in list(cls._inflight) if t.is_alive())
-            return {"inflight": alive, "spawned": cls._spawned,
-                    "discarded": cls._discarded, "registered": len(cls._inflight)}
 
     @classmethod
     def submit(cls, loop, fn, *, cap: int = 4, name: str = "qwenpaw-model"):
@@ -222,8 +208,6 @@ class _ModelCallRunner:
                 def _settle() -> None:
                     # 已经超时被取消/已结束：晚回结果直接丢弃，不进本轮决策
                     if fut.cancelled() or fut.done():
-                        with cls._lock:
-                            cls._discarded += 1
                         return
                     if error is not None:
                         fut.set_exception(error)
@@ -232,8 +216,7 @@ class _ModelCallRunner:
                 try:
                     loop.call_soon_threadsafe(_settle)
                 except RuntimeError:      # 事件循环已关闭：无处可回，丢弃
-                    with cls._lock:
-                        cls._discarded += 1
+                    pass
             finally:
                 with cls._lock:
                     cls._inflight.discard(threading.current_thread())
@@ -244,13 +227,11 @@ class _ModelCallRunner:
             if len(cls._inflight) >= max(1, int(cap)):
                 return None
             cls._inflight.add(t)
-            cls._spawned += 1
         try:
             t.start()
         except BaseException:
             with cls._lock:
                 cls._inflight.discard(t)
-                cls._spawned -= 1
             raise
         return fut
 
@@ -268,7 +249,7 @@ class OfflineReActModel(ChatModelBase):  # type: ignore[misc]
     """离线模型适配器：读当前状态与上一条 Observation，选择下一个工具。
 
     **不是真实大模型。** 它的作用是让真实 QwenPaw 的 ReAct 循环在无凭据环境
-    可运行、可回归；运行记录里 model 固定标为 `offline-react`。
+    执行工具循环；运行记录里 model 固定标为 `offline-react`。
     """
 
     name = "offline-react"
@@ -430,7 +411,7 @@ class QwenPawBridgeModel(ChatModelBase):  # type: ignore[misc]
             planner = native_planner
             planner_args = (formatted, schemas)
         else:
-            # 保留已有客户端与测试替身的单动作接口。
+            # 兼容单动作规划客户端。
             planner = self.client.plan_tool_call
             planner_args = (SYSTEM_PROMPT, self._text(messages), schemas)
         # formatter 也消耗本轮时间，不能沿用格式化前的剩余额度。
@@ -442,7 +423,7 @@ class QwenPawBridgeModel(ChatModelBase):  # type: ignore[misc]
             return ChatResponse(content=[TextBlock(text=reason)], is_last=True,
                                 finished_reason=FinishedReason.COMPLETED)
         # 与自建循环同一口径：只有显式接受 timeout 的客户端才传截止时间，
-        # 其余实现（含测试替身）靠线程等待兜底，不能把意外关键字塞给它。
+        # 其余客户端通过线程等待控制截止时间。
         extra: dict[str, Any] = {}
         if accepts_timeout(planner):
             extra["timeout"] = timeout

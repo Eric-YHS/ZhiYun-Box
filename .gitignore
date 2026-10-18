@@ -11,7 +11,6 @@ agent/data/*.db
 agent/data/*.db-wal
 agent/data/*.db-shm
 agent/data/memory/
-agent/data/replay/
 agent/data/announcements/*
 !agent/data/announcements/registry.json
 output/
@@ -27,3 +26,7 @@ config.local.ps1
 *.key
 *.pfx
 agent/tests/
+tests/
+.pytest_cache/
+.coverage
+htmlcov/

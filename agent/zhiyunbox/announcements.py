@@ -383,7 +383,7 @@ def _extract_pdf_pages(data: bytes) -> tuple[list[PageState], str]:
         import io
 
         from pypdf import PdfReader
-    except Exception as exc:  # pragma: no cover
+    except Exception as exc:
         return [], f"pypdf 不可用：{exc}"
     try:
         reader = PdfReader(io.BytesIO(data))
