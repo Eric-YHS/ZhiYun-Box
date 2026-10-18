@@ -9,11 +9,8 @@
 
 ```powershell
 py -3.13 -m venv .venv-agent
-if ($LASTEXITCODE -ne 0) { throw 'Python环境创建失败，请保留日志并诊断' }
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements-framework.txt
-if ($LASTEXITCODE -ne 0) { throw '依赖安装失败，请保留日志并诊断' }
 .venv-agent\Scripts\python.exe -m pip check
-if ($LASTEXITCODE -ne 0) { throw '依赖检查失败，请保留日志并诊断' }
 $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli doctor
@@ -31,11 +28,8 @@ ReMe 本地 BM25 和有界调度，无需模型或 embedding 凭据。公开公�
 
 ```powershell
 py -3.13 -m venv .venv-agent
-if ($LASTEXITCODE -ne 0) { throw 'Python环境创建失败，请保留日志并诊断' }
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements.txt
-if ($LASTEXITCODE -ne 0) { throw '依赖安装失败，请保留日志并诊断' }
 .venv-agent\Scripts\python.exe -m pip check
-if ($LASTEXITCODE -ne 0) { throw '依赖检查失败，请保留日志并诊断' }
 $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
 ```
@@ -49,12 +43,12 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 | `requirements-framework.txt` | 包含核心，再安装 QwenPaw 2.2.1、AgentScope 2.0.7.post1、ReMe 0.4.1.11 及导入链依赖 google-genai 2.31.0 |
 | `requirements-runtime-constraints.txt` | 自动引用的 33 项关键传递依赖约束 |
 
-其余上游依赖由 pip 正常解析，不使用 `--no-deps`。约束文件不是完整哈希锁，也不是离线 wheel
-库；无法访问 PyPI 的环境需要企业自建镜像。
+依赖从 PyPI 在线安装，关键传递依赖通过约束文件固定版本。使用企业镜像时，将安装命令中的
+`--index-url` 替换为对应地址。
 
 ## 依赖健康检查
 
-安装后建议按顺序核对，任一失败都先保留日志再诊断：
+安装后按顺序检查依赖和运行入口：
 
 ```powershell
 .venv-agent\Scripts\python.exe -m pip check
@@ -82,7 +76,6 @@ try {
     $env:TEMP = $buildTemp
     $env:TMP = $buildTemp
     .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements-framework.txt
-    if ($LASTEXITCODE -ne 0) { throw '依赖安装失败，请保留日志并诊断' }
 } finally {
     $env:TEMP = $previousTemp
     $env:TMP = $previousTmp
@@ -100,7 +93,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 
 测试源码随仓库提供，使用临时数据库、受控语料和接口替身，不调用真实模型、不发起外部网络
 请求。三个 `TestSavedDisclosures` 用例需要可选的真实公告缓存，未提供缓存时会明确跳过；
-跳过不计为实际通过。
+提供缓存后可执行这三项测试。
 
 ## 仓库内容
 
@@ -110,5 +103,4 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 - `agent/data/corpus/index.json` 及其中列出的 13 篇受控演示语料（虚构公司）。
 - `agent/data/announcements/registry.json`：公开公司与项目的显式映射。
 
-仓库不包含虚拟环境、数据库及 WAL/SHM、密钥、模型厂商个人配置、记忆目录、公告原件与
-缓存、日志、心跳、数据采集管线或三端演示。运行这些入口时产生的文件由 `.gitignore` 排除。
+运行入口生成的数据库、记忆、公告缓存和日志由 `.gitignore` 排除。

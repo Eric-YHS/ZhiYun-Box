@@ -4,8 +4,8 @@
 支持持久记忆、定时复核、条件纠正、确认与撤销。
 
 所有命令从包含 `agent/` 的仓库根目录、在原生 PowerShell 执行；解释器是该目录下的
-`.venv-agent\Scripts\python.exe`。新机器先按 [安装说明](docs/INSTALLATION.md) 创建环境，
-现有环境无需重装。
+`.venv-agent\Scripts\python.exe`。首次安装按 [安装说明](docs/INSTALLATION.md) 创建环境，
+后续使用现有环境。
 
 ## 先体验
 
@@ -19,7 +19,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 # 首次请选一个空目录；同用户、来源与原始需求重跑会续接原关注
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-review --source corpus --seconds 15
 
-# 换成深交所公开公告（需要网络；有资料不等于条件成立）
+# 从深交所公开公告取证（需要网络）
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-announcements-review --source announcements --seconds 30
 
 # 巨潮公开公告使用独立来源身份，同样按显式公司/项目注册表查询
@@ -43,7 +43,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 
 `demo` 最后的完整体验命令明确选择 QwenPaw、受控语料和离线模型；先按安装说明装好框架依赖。
 记忆后端未开启时，本地业务投影仍可保存并恢复；`doctor/status/memory` 分别说明后端状态和本
-用户已通过来源校验的本地记录，记录存在不等于本次查询命中。
+用户已通过来源校验的本地记录；`memory --query` 查看本次检索命中的记录。
 
 体验输出会说明实际运行时、模型、记忆后端和来源。体验目录中的 `heartbeat.json` 给出运行时
 间、查证结果分类、失败原因和退出状态。框架或记忆后端不可用时，以输出中的降级状态为准。
@@ -182,8 +182,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 ```
 
 测试使用临时数据库、受控语料和接口替身，不调用真实模型、不发起外部网络请求。当前快照共
-1158 项；在带完整框架依赖的独立环境中为 1155 通过、3 项跳过（需要可选的真实公告缓存，
-不计为通过）。
+1158 项；在带完整框架依赖的独立环境中为 1155 通过、3 项因缺少可选真实公告缓存而跳过。
 
 | 入口 | 职责 |
 |---|---|

@@ -4,9 +4,6 @@
 任务计划，按计划读取公开资料、核验项目投产或收入证据，在条件满足时生成本地提醒；支持条件
 更正、确认、撤销、停止、恢复和持久记忆。
 
-本仓库只包含 Agent 后端。三端交互原型（桌面宠物、项目跟进工作台等）是独立的演示工程，
-不在本仓库内，也不依赖本仓库运行；本仓库也不需要它们即可完成查证与提醒闭环。
-
 ## 能力
 
 - 自然语言建立关注：保存原始需求、关注理由、提醒条件、计划与版本。
@@ -15,8 +12,6 @@
 - 持续检查：APScheduler 按计划触发，Outbox 负责本地提醒投递与恢复。
 - 本地记忆：ReMe 本地 BM25 检索，按用户、事项与来源范围核对。
 - 条件变更：确认、更正、撤销、停止、恢复都有版本与租约代次约束；历史提醒和原证据不改写。
-
-不包含：交易执行、对外消息发送、部署与自启动、数据采集管线、三端界面。
 
 ## 目录
 
@@ -37,33 +32,29 @@ config.example.ps1               企业自部署模型的配置示例
 
 - Windows 10/11 + PowerShell 5.1 及以上（已在 Windows + PowerShell 实测）。
 - Python 3.13（已验证 3.13.14）。QwenPaw 2.2.1 声明支持 `>=3.11,<3.14`。
-- 不需要 Docker、数据库服务或 Redis；业务状态保存在 SQLite。
+- 业务状态保存在本地 SQLite 数据库。
 
 ## 安装
 
-所有命令都在仓库根目录执行。已安装过依赖的环境不需要反复重建虚拟环境。
+所有命令都在仓库根目录执行。首次安装时创建虚拟环境，后续使用现有环境。
 
 ```powershell
 py -3.13 -m venv .venv-agent
-if ($LASTEXITCODE -ne 0) { throw 'Python 环境创建失败，请保留日志并诊断' }
 
 # 只跑离线 demo：核心依赖
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements.txt
-if ($LASTEXITCODE -ne 0) { throw '依赖安装失败，请保留日志并诊断' }
 
 .venv-agent\Scripts\python.exe -m pip check
-if ($LASTEXITCODE -ne 0) { throw '依赖检查失败，请保留日志并诊断' }
 ```
 
-需要 QwenPaw 工具循环与 ReMe 记忆时，改用完整框架依赖（包含核心依赖）：
+QwenPaw 工具循环与 ReMe 记忆使用完整框架依赖（包含核心依赖）：
 
 ```powershell
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements-framework.txt
-if ($LASTEXITCODE -ne 0) { throw '依赖安装失败，请保留日志并诊断' }
 ```
 
-依赖是固定版本的公开 PyPI 包，由 pip 正常解析；约束文件不是离线 wheel 库。安装细节与
-Windows 长路径问题的处理见 [agent/docs/INSTALLATION.md](agent/docs/INSTALLATION.md)。
+依赖从 PyPI 在线安装，约束文件用于固定关键传递依赖的版本。安装细节与 Windows 长路径
+问题的处理见 [agent/docs/INSTALLATION.md](agent/docs/INSTALLATION.md)。
 
 ## 最短离线演示
 
@@ -96,8 +87,8 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 
 ## 连接企业自部署模型
 
-模型走 OpenAI 兼容接口。企业只需要在运行命令的同一个 PowerShell 窗口设置自己的地址、模型名
-和密钥；不需要安装任何开发机工具，也不需要存在任何个人模型档案。
+模型走 OpenAI 兼容接口。在运行命令的同一个 PowerShell 窗口设置服务地址、模型名和密钥，
+即可连接企业自部署模型。
 
 | 变量 | 说明 | 示例 |
 |---|---|---|
@@ -132,7 +123,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
   时才兼容 `DASHSCOPE_API_KEY` / `OPENAI_API_KEY`。密钥只在内存使用，不写入仓库或日志。
 - 当前客户端总是发送 `Authorization: Bearer <key>`，因此即使内网部署不做鉴权，也需要填一
   个占位密钥，否则按“配置不完整”报错。
-- 只支持 OpenAI 兼容的 Chat Completions 接口；不读取 `.env` 文件，环境变量由当前 shell 提供。
+- 模型接口使用 OpenAI 兼容的 Chat Completions 协议，配置通过当前 shell 的环境变量提供。
 
 ## 日常使用
 
@@ -182,22 +173,14 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 
 测试全部使用临时数据库、受控语料与接口替身，不调用真实模型、不发起外部网络请求。当前
 快照共 1158 项：在有完整框架依赖的独立环境中运行结果为 1155 通过、3 项跳过——跳过的三项
-需要可选的真实公告缓存（`TestSavedDisclosures`），**跳过不计为通过**；本机带缓存时三项会
-实际执行。
+需要可选的真实公告缓存（`TestSavedDisclosures`）；提供缓存后可执行这三项测试。
 
-## 数据与隐私
+## 运行数据
 
-- 业务状态只写入指定的 SQLite 数据库；体验入口的库、记忆和公告缓存都落在体验目录内。
-- 仓库不包含数据库、WAL/SHM、记忆目录、公告 PDF 或缓存、日志、心跳和任何密钥。
-- `.gitignore` 已排除上述运行产物；提交前仍以 `git status` 的实际内容为准。
-- 公告主体映射只登记公开公司与已登记项目；受控语料是虚构公司，不含个人信息。
+- 业务状态保存在指定的 SQLite 数据库；`trial` 的数据库、记忆和公告缓存保存在体验目录。
+- `.gitignore` 排除运行产物；提交前通过 `git status` 核对待提交文件。
+- 新增公告跟踪对象时，在 `agent/data/announcements/registry.json` 登记证券代码与项目。
 
 ## 第三方依赖
 
-运行依赖与固定版本见 `agent/requirements*.txt`。这些第三方包按各自上游许可证分发，本仓库
-不包含、也不再分发它们的源码。
-
-## 未验证范围
-
-embedding / 向量召回、跨真实午夜运行、上交所直接下载、OCR、对外消息投递和自动部署不在
-当前验证范围内；需要时按各自证据单独验证。
+运行依赖与固定版本见 `agent/requirements*.txt`。这些第三方包按各自上游许可证分发。
