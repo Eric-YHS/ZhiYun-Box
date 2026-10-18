@@ -96,20 +96,11 @@ $watchId = '返回的watch_id'
 
 新增关注对象时，在 `agent/data/announcements/registry.json` 登记证券代码、公司与项目的对应关系。公告查询和下载需要联网。
 
-## 测试
-
-```powershell
-.venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
-```
-
-测试使用临时数据库、演示资料和接口替身。当前共 1158 项，完整框架环境中 1155 项通过，3 项需要真实公告缓存；提供缓存后可运行这三项。
-
 ## 工程目录
 
 | 路径 | 内容 |
 |---|---|
 | `agent/zhiyunbox/` | Agent 运行源码 |
-| `agent/tests/` | 功能与并发测试 |
 | `agent/data/corpus/` | 13篇演示资料及索引 |
 | `agent/data/announcements/registry.json` | 公告主体与项目映射 |
 | `agent/requirements*.txt` | 依赖版本及约束 |

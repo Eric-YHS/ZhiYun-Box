@@ -144,21 +144,3 @@ flowchart LR
 长文按原文哈希和读取范围保存检查点，后续检查从已有进度接续。公告列表跨进程保存分页与轮转位置。正常正文续读使用短冷却，取数故障按退避计划重试。
 
 PDF 解析缓存最多保存4份、合计4MiB的页快照。每次下载核对原件 SHA，再使用对应快照。
-
-## 测试与代码
-
-```powershell
-.venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
-```
-
-测试使用临时数据库、演示资料和接口替身。当前共1158项，完整框架环境中1155项通过，3项依赖真实公告缓存。
-
-| 模块 | 职责 |
-|---|---|
-| [cli.py](zhiyunbox/cli.py)、[app.py](zhiyunbox/app.py) | 命令与资源装配 |
-| [understand.py](zhiyunbox/understand.py)、[orchestrator.py](zhiyunbox/orchestrator.py)、[services.py](zhiyunbox/services.py) | 需求、确认与变更 |
-| [checks.py](zhiyunbox/checks.py)、[rules.py](zhiyunbox/rules.py) | 查证与业务判断 |
-| [extraction.py](zhiyunbox/extraction.py)、[income_assertions.py](zhiyunbox/income_assertions.py) | 原文读取与收入断言 |
-| [framework.py](zhiyunbox/framework.py)、[runtime.py](zhiyunbox/runtime.py) | 工具循环与调度 |
-| [memory.py](zhiyunbox/memory.py)、[memory_reme.py](zhiyunbox/memory_reme.py) | 记忆与检索 |
-| [announcement_source.py](zhiyunbox/announcement_source.py)、[announcements.py](zhiyunbox/announcements.py)、[cninfo.py](zhiyunbox/cninfo.py)、[announcement_listing.py](zhiyunbox/announcement_listing.py) | 公告查询与取证 |

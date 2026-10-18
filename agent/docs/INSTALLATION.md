@@ -67,12 +67,3 @@ try {
     $env:TMP = $previousTmp
 }
 ```
-
-## 运行测试
-
-```powershell
-$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
-.venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
-```
-
-测试采用临时数据库、演示资料和接口替身。`TestSavedDisclosures` 中3项读取本地真实公告缓存，提供缓存后可运行。

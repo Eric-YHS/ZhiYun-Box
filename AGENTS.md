@@ -28,13 +28,14 @@
 - 证据、提醒、理由及条件按版本保存；更正与撤销遵循各自的租约处理规则。
 - 旧数据库先补齐迁移字段，再创建对应索引。
 
-## 修改与验证
+## 运行检查
 
 ```powershell
 $env:PYTHONPATH = Join-Path (Get-Location) 'agent'
-.venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli doctor
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
 ```
 
-测试采用临时数据库、演示资料与接口替身。修改逻辑或依赖后运行完整测试；文档修改核对命令、配置和链接。
+修改逻辑或依赖后检查相关业务流程；文档修改核对命令、配置和链接。
 
 新增公告主体时，在 `agent/data/announcements/registry.json` 维护证券代码与项目映射。依赖维护时确认许可证并固定版本。提交前通过 `git status` 核对文件，运行数据由 `.gitignore` 管理。
