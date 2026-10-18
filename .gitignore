@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-*/
+venv/
+
+# 业务数据与运行产物：绝不提交
+agent/data/*.db
+agent/data/*.db-wal
+agent/data/*.db-shm
+agent/data/memory/
+agent/data/replay/
+agent/data/announcements/*
+!agent/data/announcements/registry.json
+output/
+*.log
+heartbeat.json
+heartbeat.json.tmp
+
+# 本地配置与凭据
+.env
+.env.*
+config.local.ps1
+*.pem
+*.key
+*.pfx

@@ -1,0 +1,11 @@
+# Complete upstream-declared installation of the framework path.
+# Run ordinary pip dependency resolution; do not use --no-deps.
+# Python >=3.11,<3.14 (QwenPaw metadata); verified interpreter: 3.13.14.
+-r requirements.txt
+-c requirements-runtime-constraints.txt
+
+qwenpaw==2.2.1
+agentscope==2.0.7.post1
+reme-ai==0.4.1.11
+# QwenPaw provider import chain; no Gemini credentials are required to import.
+google-genai==2.31.0

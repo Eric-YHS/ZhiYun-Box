@@ -1,0 +1,10 @@
+# Core runtime; verified versions on Windows / Python 3.13.14 (2026-10-18).
+# Builtin tool loop, local projection memory, scheduler, HTTP and PDF extraction.
+# For QwenPaw + AgentScope + ReMe BM25 use requirements-framework.txt.
+# Installation and dependency-health limits: docs/INSTALLATION.md
+pydantic==2.14.1
+apscheduler==3.11.3
+jsonschema==4.26.0
+httpx==0.28.1
+pypdf==6.21.0
+tzdata==2026.5; platform_system == "Windows"

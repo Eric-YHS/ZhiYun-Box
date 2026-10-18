@@ -1,0 +1,49 @@
+{
+  "note": "公告主体注册映射：公司与项目必须显式登记，来源不按名称相似自动归属。code 为深交所证券代码；projects 里的 project_id/project_name 必须与关注事项使用的业务标识一致。",
+  "subjects": [
+    {
+      "code": "300073",
+      "company_id": "dangsheng",
+      "company_name": "当升科技",
+      "projects": [
+        {
+          "project_id": "dangsheng-p1",
+          "project_name": "磷酸铁锂一体化项目"
+        }
+      ]
+    },
+    {
+      "code": "002129",
+      "company_id": "tclzh",
+      "company_name": "TCL中环",
+      "projects": [
+        {
+          "project_id": "tclzh-bc",
+          "project_name": "BC电池及组件基地产能升级改造项目"
+        }
+      ]
+    },
+    {
+      "code": "300953",
+      "company_id": "zhenyu",
+      "company_name": "震裕科技",
+      "projects": [
+        {
+          "project_id": "zhenyu-fst-1",
+          "project_name": "苏州范斯特机械科技有限公司新能源汽车电机铁芯新建生产线一期子项目"
+        }
+      ]
+    },
+    {
+      "code": "000782",
+      "company_id": "hengshen",
+      "company_name": "恒申新材",
+      "projects": [
+        {
+          "project_id": "hengshen-pa1",
+          "project_name": "高性能聚酰胺差异化纤维智能制造项目"
+        }
+      ]
+    }
+  ]
+}

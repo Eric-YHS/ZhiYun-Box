@@ -1,0 +1,162 @@
+{
+  "source_id": "local-corpus",
+  "policy_id": "local-corpus-v1",
+  "documents": [
+    {
+      "doc_id": "doc-001",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司关于年产5万吨高性能锂电池负极材料项目（一期）建设进展的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-03-12",
+      "url": "file:///corpus/doc-001.md",
+      "file": "doc-001.md"
+    },
+    {
+      "doc_id": "doc-002",
+      "company_id": "yuanlan",
+      "company_name": "远澜智控科技股份有限公司",
+      "project_id": "yuanlan-p1",
+      "project_name": "智能座舱域控制器产业化项目",
+      "title": "远澜智控科技股份有限公司关于智能座舱域控制器产业化项目开工建设的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-04-10",
+      "url": "file:///corpus/doc-002.md",
+      "file": "doc-002.md"
+    },
+    {
+      "doc_id": "doc-003",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p2",
+      "project_name": "年产2万吨硅碳负极材料中试线项目",
+      "title": "华曦新材料股份有限公司关于年产2万吨硅碳负极材料中试线项目建设进展的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-05-22",
+      "url": "file:///corpus/doc-003.md",
+      "file": "doc-003.md"
+    },
+    {
+      "doc_id": "doc-004",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司关于年产5万吨高性能锂电池负极材料项目（一期）进入试生产阶段的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-06-05",
+      "url": "file:///corpus/doc-004.md",
+      "file": "doc-004.md"
+    },
+    {
+      "doc_id": "doc-005",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司关于年产5万吨高性能锂电池负极材料项目（一期）正式投产的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-07-02",
+      "url": "file:///corpus/doc-005.md",
+      "file": "doc-005.md"
+    },
+    {
+      "doc_id": "doc-006",
+      "company_id": "yuanlan",
+      "company_name": "远澜智控科技股份有限公司",
+      "project_id": "yuanlan-p2",
+      "project_name": "精密结构件扩产项目",
+      "title": "远澜智控科技股份有限公司关于精密结构件扩产项目正式投产的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-07-18",
+      "url": "file:///corpus/doc-006.md",
+      "file": "doc-006.md"
+    },
+    {
+      "doc_id": "doc-007",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司2026年半年度报告（节选）",
+      "doc_type": "periodic_report",
+      "published_at": "2026-08-20",
+      "url": "file:///corpus/doc-007.md",
+      "file": "doc-007.md"
+    },
+    {
+      "doc_id": "doc-008",
+      "company_id": "yuanlan",
+      "company_name": "远澜智控科技股份有限公司",
+      "project_id": "yuanlan-p2",
+      "project_name": "精密结构件扩产项目",
+      "title": "远澜智控科技股份有限公司2026年半年度报告（节选）",
+      "doc_type": "periodic_report",
+      "published_at": "2026-08-25",
+      "url": "file:///corpus/doc-008.md",
+      "file": "doc-008.md"
+    },
+    {
+      "doc_id": "doc-009",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司关于2026年半年度报告的更正公告",
+      "doc_type": "announcement",
+      "published_at": "2026-09-15",
+      "url": "file:///corpus/doc-009.md",
+      "file": "doc-009.md"
+    },
+    {
+      "doc_id": "doc-010",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p2",
+      "project_name": "年产2万吨硅碳负极材料中试线项目",
+      "title": "华曦新材料股份有限公司关于年产2万吨硅碳负极材料中试线项目进展的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-09-20",
+      "url": "file:///corpus/doc-010.md",
+      "file": "doc-010.md"
+    },
+    {
+      "doc_id": "doc-011",
+      "company_id": "yuanlan",
+      "company_name": "远澜智控科技股份有限公司",
+      "project_id": "yuanlan-p1",
+      "project_name": "智能座舱域控制器产业化项目",
+      "title": "远澜智控科技股份有限公司关于终止智能座舱域控制器产业化项目的公告",
+      "doc_type": "announcement",
+      "published_at": "2026-09-28",
+      "url": "file:///corpus/doc-011.md",
+      "file": "doc-011.md"
+    },
+    {
+      "doc_id": "doc-012",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司投资者关系活动记录表",
+      "doc_type": "ir_record",
+      "published_at": "2026-10-08",
+      "url": "file:///corpus/doc-012.md",
+      "file": "doc-012.md"
+    },
+    {
+      "doc_id": "doc-013",
+      "company_id": "huaxi",
+      "company_name": "华曦新材料股份有限公司",
+      "project_id": "huaxi-p1",
+      "project_name": "年产5万吨高性能锂电池负极材料项目（一期）",
+      "title": "华曦新材料股份有限公司2026年第三季度报告（节选）",
+      "doc_type": "periodic_report",
+      "published_at": "2026-10-28",
+      "url": "file:///corpus/doc-013.md",
+      "file": "doc-013.md"
+    }
+  ]
+}
