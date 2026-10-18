@@ -1,5 +1,5 @@
 {
-  "note": "公告主体注册映射：公司与项目必须显式登记，来源不按名称相似自动归属。code 为深交所证券代码；projects 里的 project_id/project_name 必须与关注事项使用的业务标识一致。",
+  "note": "公告主体映射：code 为证券代码，company_id 为公司标识；projects 中的 project_id 和 project_name 对应跟踪事项的项目标识与名称。",
   "subjects": [
     {
       "code": "300073",

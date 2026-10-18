@@ -1,196 +1,164 @@
-# 智云盒 Agent（详细说明）
+# 智云盒 Agent 使用说明
 
-跟踪项目正式投产或项目收入证据：交代需求 → 查公开资料 → 核验事实 → 提醒或明确不提醒。
-支持持久记忆、定时复核、条件纠正、确认与撤销。
+智云盒围绕公司和项目管理关注事项，保存理由与条件，定期查证资料，并将结果整理为提醒。
 
-所有命令从包含 `agent/` 的仓库根目录、在原生 PowerShell 执行；解释器是该目录下的
-`.venv-agent\Scripts\python.exe`。首次安装按 [安装说明](docs/INSTALLATION.md) 创建环境，
-后续使用现有环境。
+## 体验入口
 
-## 先体验
+所有命令从仓库根目录执行，环境安装见 [安装说明](docs/INSTALLATION.md)。
 
 ```powershell
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
-
-# 最短离线演示：每次新建 output/demo/<随机编号>/demo.db
+$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
-
-# 完整隔离体验：QwenPaw 工具循环、离线模型、ReMe 本地检索、有界调度
-# 首次请选一个空目录；同用户、来源与原始需求重跑会续接原关注
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-review --source corpus --seconds 15
-
-# 从深交所公开公告取证（需要网络）
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-announcements-review --source announcements --seconds 30
-
-# 巨潮公开公告使用独立来源身份，同样按显式公司/项目注册表查询
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-cninfo-review --source cninfo --seconds 30
-
-# 重置本程序创建且带 .zhiyunbox-trial.json 标记的体验目录
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\trial-review --reset --source corpus --seconds 15
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\first-trial --source corpus --seconds 15
 ```
 
-`demo` 固定离线，`trial` 默认离线；只有显式 `--real-model` 才使用已配置模型及 QwenPaw bridge，
-缺凭据或框架会报错。体验库不受 `ZHIYUNBOX_DB` 影响。`demo --db 路径` 可指定新库，遇到现有
-库或 WAL/SHM 文件会拒绝覆盖。`trial` 仅使用指定目录内的库、记忆、公告缓存和心跳；不会接管
-无标记的旧目录。重置先检查全部目标，发现链接指向外部时保留所有文件并报错；无关文件保留。
+| 入口 | 体验内容 |
+|---|---|
+| `demo` | 七步演示：建立关注、状态恢复、复核、纠正、独立事项、撤销和收件箱 |
+| `trial --source corpus` | QwenPaw、ReMe、演示资料和15秒调度 |
+| `trial --source announcements` | 深交所公开公告 |
+| `trial --source cninfo` | 巨潮公开公告 |
+| `trial --real-model` | 调用已配置的模型服务 |
 
-`--seconds` 控制调度段时长，首次查证与已开始任务的收尾另受单轮预算约束。新进程状态读回
-使用离线模型，只验证同一用户的记忆恢复。
+`demo` 每次创建 `output/demo/<随机编号>/demo.db`。`trial` 在指定目录保存数据库、记忆、公告缓存和心跳。同目录、同用户、同来源、同原话再次运行时，会继续原关注。
 
-同目录串行重跑 `trial` 保留后来修改的条件、理由及停止状态，不重新初查；待补充或尚未完成
-建立的草稿给出绑定续答命令。不同用户、来源或 `--text` 是新请求。旧版或崩溃遗留若无法证明
-来源，会保留状态并停止自动新建；请先核对草稿。并发首次运行不保证创建幂等。
+首次体验选择空目录，同一目录按顺序运行。重新开始时，使用输出中的 `trial --reset` 命令。`--seconds` 控制调度时长，首次查证及已开始的任务按单轮预算收尾。
 
-`demo` 最后的完整体验命令明确选择 QwenPaw、受控语料和离线模型；先按安装说明装好框架依赖。
-记忆后端未开启时，本地业务投影仍可保存并恢复；`doctor/status/memory` 分别说明后端状态和本
-用户已通过来源校验的本地记录；`memory --query` 查看本次检索命中的记录。
-
-体验输出会说明实际运行时、模型、记忆后端和来源。体验目录中的 `heartbeat.json` 给出运行时
-间、查证结果分类、失败原因和退出状态。框架或记忆后端不可用时，以输出中的降级状态为准。
-
-## 日常操作
-
-下面用一个单独的库演示。`<watch_id>`、`<change_id>` 换成上一步返回的标识；使用同一 `--db`
-和用户身份继续操作。
+## 建立关注
 
 ```powershell
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
-
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db doctor
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db ask "帮我盯住华曦新材料的一期项目，正式投产的时候提醒我"
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db watches
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db watch <watch_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db check <watch_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db ask "我关心的是这条产线能否贡献收入，不是投产就提醒" --watch <watch_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db change <change_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db undo <change_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db inbox
+$db = 'output\my-agent\state.db'
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db ask "帮我盯住华曦新材料的一期项目，正式投产的时候提醒我，我看好它的新增产能"
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db watches
 ```
 
-多目标变更等需要确认的操作会返回预览及命令；使用页面给出的完整确认命令。疑问、引用和
-否定不会授权执行。`stop <watch_id>` 停止关注并保留历史，`resume <watch_id>` 恢复。
-
-成功更正、撤销或恢复后，可沿输出的完整 `serve` 命令继续办理活动事项的到期任务与队列；
-命令返回不会驻留调度，停止事项不会自动恢复。
-
-系统明确问出的单目标创建提案，可沿输出命令绑定 `--draft` 回答“可以”；该短答不能代替多目标
-变更的令牌确认。
-
-## 查状态与运行调度
+回复包含事项标识和下一步命令。将标识填入 `$watchId`，后续沿用同一数据库与用户：
 
 ```powershell
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db status
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db trace <watch_id>
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db memory --query "一期项目 投产"
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db memory --history
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db output\my-agent\state.db serve --seconds 900 --heartbeat output\my-agent\heartbeat.json
+$watchId = '返回的watch_id'
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db watch $watchId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db check $watchId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db inbox
 ```
 
-`serve --until 00:05` 按本地时区运行到指定时间（当天已过则次日）；`--stop-file 路径` 支持文件
-触发退出。不带期限则运行到 Ctrl+C。停止先阻止新工作并等待已开始的有界查证收尾，再关库。
-命令正常返回、报错和中断均关闭自身创建的应用上下文。
+待补充的请求会返回绑定草稿的续答命令；需要确认的修改会返回预览和完整确认命令。
 
-`check` 正常退出不等于查证完整成功；查看 `status/source_status`、`unread_documents` 与
-`trace`。`failed/incomplete` 保留合法进度，自动补查须让同一配置的 `serve` 继续运行至重试
-到期。
+## 调整条件
 
-普通 `ask` 创建关注后不会驻留调度；沿回复中的完整 `serve` 命令可运行本用户活动事项的到期
-任务与队列补办 15 分钟，未完成可继续运行，停止事项不会恢复。
+```powershell
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db ask "提醒条件改为项目收入证据" --watch $watchId
+```
+
+将回复中的变更标识填入 `$changeId`，查看变更或撤销：
+
+```powershell
+$changeId = '返回的change_id'
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db change $changeId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db undo $changeId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db stop $watchId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db resume $watchId
+```
+
+条件修改后，相关任务按新版本重评。关注理由、条件和来源资料各自保留版本，可通过事项详情和变更记录回看。
+
+## 持续运行
+
+```powershell
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db serve --seconds 900 --heartbeat output\my-agent\heartbeat.json
+```
+
+`ask` 保存关注，`serve` 执行持续检查和队列任务。操作回复中的完整 `serve` 命令会带上当前数据库、用户、来源与模型配置。
+
+| 参数 | 用法 |
+|---|---|
+| `--seconds 900` | 运行15分钟 |
+| `--until 00:05` | 运行到本地时间00:05；当天已过时顺延次日 |
+| `--stop-file 路径` | 文件出现时退出 |
+| Ctrl+C | 手动停止 |
+
+省略时长参数可持续运行。退出时等待已开始的有界任务收尾，并关闭应用资源。
+
+## 状态与记忆
+
+```powershell
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db status
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db trace $watchId
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db memory --query "一期项目 投产"
+.venv-agent\Scripts\python.exe -m zhiyunbox.cli --db $db memory --history
+```
+
+`status` 展示运行时、模型、来源和记忆状态。`trace` 展示最近一次查证的工具轨迹、证据和读取进度。`memory --query` 查看本次召回，`--history` 回看记忆版本。
+
+| 查证状态 | 含义与后续动作 |
+|---|---|
+| `committed` | 已提交本轮结果，可结合 `unread_documents` 查看剩余材料 |
+| `no_material` | 本轮查询完成，沿现有计划继续跟进 |
+| `incomplete` | 已保存读取进度，运行 `serve` 接续处理 |
+| `failed` | 按记录的原因与重试时间继续处理 |
+| `stale` | 当前规则或执行代次已更新，该轮保留为历史 |
 
 ## 配置
 
-日常命令的配置来自环境变量，显式命令行参数优先。未指定库时默认 `agent/data/zhiyunbox.db`；
-试用与验证请使用独立 `--db` 或 `trial`。
+配置通过环境变量设置，显式命令行参数优先。
 
-| 配置 | 用途 |
+| 环境变量 | 用途 |
 |---|---|
-| `ZHIYUNBOX_DB` / `ZHIYUNBOX_OWNER` | 库与用户隔离；对应 `--db` / `--owner` |
-| `ZHIYUNBOX_SOURCE` | `corpus`、`http`、`announcements`（深交所）、`cninfo`（巨潮）；对应 `--source`，未知值报错 |
-| `ZHIYUNBOX_MODEL_PROVIDER` | `auto`、`heuristic`、`openai_compat`；对应 `--provider` |
-| `ZHIYUNBOX_MODEL_BASE_URL` / `ZHIYUNBOX_MODEL` / `ZHIYUNBOX_API_KEY` | OpenAI 兼容模型接口；不把密钥写入仓库 |
-| `ZHIYUNBOX_API_KEY_ENV` | 指定读取密钥的环境变量名，默认 `ZHIYUNBOX_API_KEY` |
-| `ZHIYUNBOX_MODEL_PROFILE` | 可选：读取外部模型配置档案；企业部署保持为空 |
-| `ZHIYUNBOX_FRAMEWORK` / `ZHIYUNBOX_FRAMEWORK_MODEL` | 框架 `auto/qwenpaw/builtin`；模型 `auto/offline/bridge` |
-| `ZHIYUNBOX_MEMORY` / `ZHIYUNBOX_MEMORY_BACKEND` / `ZHIYUNBOX_MEMORY_DIR` | 记忆开关、本地投影或 `reme` 后端、工作目录 |
-| `ZHIYUNBOX_CRON` / `ZHIYUNBOX_TZ` | 默认 `30 19 * * *` / `Asia/Shanghai` |
+| `ZHIYUNBOX_DB` / `ZHIYUNBOX_OWNER` | 数据库路径与用户标识 |
+| `ZHIYUNBOX_SOURCE` | `corpus`、`http`、`announcements`、`cninfo` |
+| `ZHIYUNBOX_MODEL_PROVIDER` | `auto`、`heuristic`、`openai_compat` |
+| `ZHIYUNBOX_MODEL_BASE_URL` / `ZHIYUNBOX_MODEL` / `ZHIYUNBOX_API_KEY` | 模型服务地址、模型名与密钥 |
+| `ZHIYUNBOX_API_KEY_ENV` | 指定密钥变量，默认 `ZHIYUNBOX_API_KEY` |
+| `ZHIYUNBOX_MODEL_PROFILE` | 可选模型档案；直接设置接口时留空 |
+| `ZHIYUNBOX_FRAMEWORK` / `ZHIYUNBOX_FRAMEWORK_MODEL` | 运行时与模型桥接模式 |
+| `ZHIYUNBOX_MEMORY` / `ZHIYUNBOX_MEMORY_BACKEND` / `ZHIYUNBOX_MEMORY_DIR` | 记忆开关、后端与目录 |
+| `ZHIYUNBOX_CRON` / `ZHIYUNBOX_TZ` | 检查计划与时区，默认 `30 19 * * *` 和 `Asia/Shanghai` |
 
-密钥优先使用显式指定的环境变量（默认 `ZHIYUNBOX_API_KEY`），其次是所选外部档案中的密钥；
-都未设置时才兼容 `DASHSCOPE_API_KEY` / `OPENAI_API_KEY`。不读取 `.env` 文件。
+接入模型时使用 `openai_compat`、`qwenpaw` 和 `bridge` 的组合，填写地址、模型名与密钥。配置示例见 [config.example.ps1](../config.example.ps1)。
 
-模型接入企业自部署服务时，显式设置 `ZHIYUNBOX_MODEL_PROVIDER=openai_compat`：缺地址、模型名
-或密钥会直接报“模型配置不完整”，不会静默退回离线模型。默认 `auto` 只在凭据完整时才走真实
-模型。QwenPaw 工具循环用 `ZHIYUNBOX_FRAMEWORK=qwenpaw` +
-`ZHIYUNBOX_FRAMEWORK_MODEL=bridge` 把真实模型接到 ReAct 循环上；缺框架时自动降级为内置
-工具循环并在运行记录里写明原因。
+密钥优先取指定环境变量，其次取所选模型档案，再读取 `DASHSCOPE_API_KEY` 或 `OPENAI_API_KEY`。
 
-## 执行路径（QwenPaw 模式）
+## 执行流程
 
 ```mermaid
 flowchart LR
-    U[用户请求或补充] --> I[需求理解：模型提出候选]
-    I --> D[业务校验：必要澄清或确认]
-    D -->|需要补充或确认| U
-    D -->|通过校验| S[(SQLite：事项、规则与计划)]
-    S --> C[CheckService：版本、租约与预算]
-    T[首次查证或定时触发] --> C
-    C --> A[QwenPaw：只读取证工具循环]
-    A -->|失败或未读完| Q[保存进度，按退避时间补查]
-    A --> E[原文与候选事实]
-    E --> R[业务规则核验]
+    U[用户请求] --> I[识别公司、项目与条件]
+    I --> D[必要补充与确认]
+    D --> S[(SQLite：事项与计划)]
+    T[首次检查或定时触发] --> C[读取当前任务]
+    S --> C
+    C --> A[QwenPaw：调用取证工具]
+    A --> E[资料与候选事实]
+    E --> R[原文核验与条件判断]
     R --> S
-    R -->|符合当前提醒条件| O[Outbox → 本地收件箱]
-    Q -->|到期| C
-    S --> M[记忆投影：ReMe BM25]
-    M -->|核对来源与作用范围| I
+    R --> O[Outbox：本地提醒]
+    A --> Q[保存进度与安排接续]
+    Q --> C
+    S --> M[ReMe：记忆检索]
+    M --> I
 ```
 
-SQLite 保存业务状态；ReMe 提供检索投影。QwenPaw 负责取证工具循环，候选能否成为事实、是否
-生成提醒，由业务层决定。
+## 核验与接续
 
-## 行为约束
+收入证据按项目、期间、指标、金额和原文出处核对；投产证据按披露中的项目与状态核对。提醒附带依据，事项详情保留判断和资料的版本记录。
 
-收入必须属于同一项目、同一期间、同一来源断言；公司整体收入、对照期金额、试生产和计划投产
-不能代替目标事实。原文明示零收入时不触发收入提醒；候选没有提取金额时显示“金额尚未核定”，
-不据此推断公司没有披露金额。取数失败、来源缺页或单份正文未读完时不记为完整成功，保留合法
-进度并补查。多文档批次可提交已完整读取的材料，`committed` 仍须结合 `unread_documents` 与
-覆盖记录判断是否全部完成。当前规则检索排除被替代规则，`memory --history` 可回看历史。
+长文按原文哈希和读取范围保存检查点，后续检查从已有进度接续。公告列表跨进程保存分页与轮转位置。正常正文续读使用短冷却，取数故障按退避计划重试。
 
-旧 `accepted` 标签保留为历史记录；新判断、成功请求复用和未投递提醒会核对对应原证据资格。
-复核未完成先补查，原事实和历史提醒原文不改写。
+PDF 解析缓存最多保存4份、合计4MiB的页快照。每次下载核对原件 SHA，再使用对应快照。
 
-同一来源的完整原文已有存档，而旧的已核实事实无法通过当前核验时，会在原预算内重读该份
-存档。完整重读会留下回执，未提取到新事实也不反复抽取；失败或未读完则保留进度继续补查。
-其他有效事实和历史记录保留。`watch` 分别展示最近一次查证及历史入库时的核验状态。
-
-长文检查点按原文哈希、项目、模型和范围校验；条件纠正、公告修订、来源缺页和超时各有独立
-记账。有可信新增覆盖且明确因正常预算停止时，后台短冷却接续；真正失败仍保留退避。公告列表
-跨进程续列，每轮保留请求预算，已列到末页的缓存有界复核首屏、尾边界及轮转中间页。
-
-已读资料的有界复核也跨进程续接：先落盘预留再下载。状态文件暂时写不进去时按覆盖缺口上报
-（`incomplete` 并重试），只读沿用已落盘的其他进程进度，不重复刚被预留的材料；写失败不会把
-本轮说成完整成功。
-
-同一进程可复用最多 4 份、合计 4MiB 的成功 PDF 页快照，每次仍下载并核验原件 SHA；新进程从
-冷缓存开始。初查和条件重评的后台续读保留原请求目的，历史材料按既有结果呈现，运行记录保留
-实际定时触发原因。
-
-## 验证与代码入口
+## 测试与代码
 
 ```powershell
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
 .venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
 ```
 
-测试使用临时数据库、受控语料和接口替身，不调用真实模型、不发起外部网络请求。当前快照共
-1158 项；在带完整框架依赖的独立环境中为 1155 通过、3 项因缺少可选真实公告缓存而跳过。
+测试使用临时数据库、演示资料和接口替身。当前共1158项，完整框架环境中1155项通过，3项依赖真实公告缓存。
 
-| 入口 | 职责 |
+| 模块 | 职责 |
 |---|---|
-| [cli.py](zhiyunbox/cli.py)、[app.py](zhiyunbox/app.py) | 命令、体验隔离、资源装配与关闭 |
-| [understand.py](zhiyunbox/understand.py)、[orchestrator.py](zhiyunbox/orchestrator.py)、[services.py](zhiyunbox/services.py) | 需求候选校验、业务编排、确认、纠正与撤销 |
-| [checks.py](zhiyunbox/checks.py)、[rules.py](zhiyunbox/rules.py) | 查证执行、事实核验与业务判定 |
-| [extraction.py](zhiyunbox/extraction.py)、[income_assertions.py](zhiyunbox/income_assertions.py) | 连续原文分块、续读检查点、收入期间与数值绑定 |
-| [framework.py](zhiyunbox/framework.py)、[runtime.py](zhiyunbox/runtime.py) | QwenPaw 工具循环、调度与心跳 |
-| [memory.py](zhiyunbox/memory.py)、[memory_reme.py](zhiyunbox/memory_reme.py) | 记忆投影、生命周期与 ReMe 检索 |
-| [announcement_source.py](zhiyunbox/announcement_source.py)、[announcements.py](zhiyunbox/announcements.py)、[cninfo.py](zhiyunbox/cninfo.py) | 显式主体登记、深交所/巨潮公告与逐页取证 |
-| [announcement_listing.py](zhiyunbox/announcement_listing.py) | 公告列表分页、预算与跨进程续列检查点 |
+| [cli.py](zhiyunbox/cli.py)、[app.py](zhiyunbox/app.py) | 命令与资源装配 |
+| [understand.py](zhiyunbox/understand.py)、[orchestrator.py](zhiyunbox/orchestrator.py)、[services.py](zhiyunbox/services.py) | 需求、确认与变更 |
+| [checks.py](zhiyunbox/checks.py)、[rules.py](zhiyunbox/rules.py) | 查证与业务判断 |
+| [extraction.py](zhiyunbox/extraction.py)、[income_assertions.py](zhiyunbox/income_assertions.py) | 原文读取与收入断言 |
+| [framework.py](zhiyunbox/framework.py)、[runtime.py](zhiyunbox/runtime.py) | 工具循环与调度 |
+| [memory.py](zhiyunbox/memory.py)、[memory_reme.py](zhiyunbox/memory_reme.py) | 记忆与检索 |
+| [announcement_source.py](zhiyunbox/announcement_source.py)、[announcements.py](zhiyunbox/announcements.py)、[cninfo.py](zhiyunbox/cninfo.py)、[announcement_listing.py](zhiyunbox/announcement_listing.py) | 公告查询与取证 |

@@ -1,71 +1,57 @@
 # 安装与依赖
 
-已验证环境：Windows、Python 3.13.14。QwenPaw 2.2.1 声明支持 Python `>=3.11,<3.14`。以下
-命令从仓库根目录（包含 `agent/`）执行。
+使用 Windows、PowerShell 5.1及以上、Python 3.13。在仓库根目录执行以下命令。
 
-## 安装完整框架
-
-需要 QwenPaw 工具循环与 ReMe 记忆时使用本节的完整依赖：
+## 完整安装
 
 ```powershell
 py -3.13 -m venv .venv-agent
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements-framework.txt
 .venv-agent\Scripts\python.exe -m pip check
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
-
+$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli doctor
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli trial --dir output\first-trial --source corpus --seconds 15
 ```
 
-`demo` 固定使用 builtin 工具循环与离线解析；`trial` 默认用离线模型驱动真实 QwenPaw，并启用
-ReMe 本地 BM25 和有界调度，无需模型或 embedding 凭据。公开公告另需网络；真实模型按 README
-配置后显式加 `--real-model`。输出中的实际组件和状态是本次启用结果。
+完整安装提供 QwenPaw 工具循环、ReMe 本地 BM25、公告处理和调度能力。默认体验使用离线模型；连接模型服务时填写 [配置示例](../../config.example.ps1)，再运行 `trial --real-model`。
 
-## 只安装核心依赖
+## 核心安装
 
-只需要核心离线 demo 时，把安装文件换成 `agent/requirements.txt`：
+核心依赖提供离线演示、SQLite 状态存储、内置工具循环、调度与资料处理。
 
 ```powershell
 py -3.13 -m venv .venv-agent
 .venv-agent\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r agent\requirements.txt
 .venv-agent\Scripts\python.exe -m pip check
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
+$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
 ```
 
-核心依赖只覆盖内置工具循环、本地投影记忆、调度、HTTP 与 PDF 提取；`trial` 的 QwenPaw/ReMe
-路径需要完整框架依赖，缺框架时程序会明确降级并说明原因。
+后续升级至完整环境时，在现有虚拟环境安装 `agent/requirements-framework.txt`。
+
+## 依赖文件
 
 | 文件 | 内容 |
-| --- | --- |
-| `requirements.txt` | Pydantic、APScheduler、jsonschema、httpx、pypdf、tzdata 六项固定版本 |
-| `requirements-framework.txt` | 包含核心，再安装 QwenPaw 2.2.1、AgentScope 2.0.7.post1、ReMe 0.4.1.11 及导入链依赖 google-genai 2.31.0 |
-| `requirements-runtime-constraints.txt` | 自动引用的 33 项关键传递依赖约束 |
+|---|---|
+| `requirements.txt` | Pydantic、APScheduler、jsonschema、httpx、pypdf、tzdata |
+| `requirements-framework.txt` | 核心依赖、QwenPaw 2.2.1、AgentScope 2.0.7.post1、ReMe 0.4.1.11、google-genai 2.31.0 |
+| `requirements-runtime-constraints.txt` | 关键传递依赖的版本约束 |
 
-依赖从 PyPI 在线安装，关键传递依赖通过约束文件固定版本。使用企业镜像时，将安装命令中的
-`--index-url` 替换为对应地址。
+依赖从 PyPI 在线安装。使用其他包镜像时，将 `--index-url` 替换为对应地址。QwenPaw 支持 Python `>=3.11,<3.14`。
 
-## 依赖健康检查
-
-安装后按顺序检查依赖和运行入口：
+## 检查环境
 
 ```powershell
 .venv-agent\Scripts\python.exe -m pip check
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
-.venv-agent\Scripts\python.exe -c "import zhiyunbox.framework as f; print(f.availability())"
+$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 .venv-agent\Scripts\python.exe -m zhiyunbox.cli doctor
-.venv-agent\Scripts\python.exe -m zhiyunbox.cli demo
 ```
 
-`doctor` 会给出实际启用的模型、记忆后端与来源；`framework.availability()` 返回 QwenPaw 是否
-可导入及原因。两者与命令输出不一致时，以输出为准。
+`doctor` 展示当前数据库、用户、模型、来源和记忆配置。
 
-## Windows 构建路径过长
+## Windows 长路径处理
 
-若 pip 构建报 WinError 206，先把源码解压或克隆到较短且可写的目录（例如 `C:\zyb`），再从该
-目录执行下方命令，为本次安装使用短临时目录。若工作目录本身很深，在其下面创建临时目录仍会
-遇到长路径问题。无需改变系统策略：
+遇到 WinError 206 时，将仓库放到较短路径，如 `C:\zyb`，并使用当前目录下的临时文件夹安装：
 
 ```powershell
 $buildTemp = Join-Path (Get-Location) 'output\pip-temp'
@@ -82,25 +68,11 @@ try {
 }
 ```
 
-## 运行回归
-
-安装完整依赖后执行：
+## 运行测试
 
 ```powershell
-$env:PYTHONPATH = (Join-Path (Get-Location) 'agent')
+$env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 .venv-agent\Scripts\python.exe -m unittest discover -s agent\tests -v
 ```
 
-测试源码随仓库提供，使用临时数据库、受控语料和接口替身，不调用真实模型、不发起外部网络
-请求。三个 `TestSavedDisclosures` 用例需要可选的真实公告缓存，未提供缓存时会明确跳过；
-提供缓存后可执行这三项测试。
-
-## 仓库内容
-
-- `agent/zhiyunbox/*.py`：运行源码。
-- `agent/tests/*.py`：测试源码。
-- `agent/requirements*.txt`、README 和本说明。
-- `agent/data/corpus/index.json` 及其中列出的 13 篇受控演示语料（虚构公司）。
-- `agent/data/announcements/registry.json`：公开公司与项目的显式映射。
-
-运行入口生成的数据库、记忆、公告缓存和日志由 `.gitignore` 排除。
+测试采用临时数据库、演示资料和接口替身。`TestSavedDisclosures` 中3项读取本地真实公告缓存，提供缓存后可运行。
