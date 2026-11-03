@@ -48,6 +48,15 @@ $env:PYTHONPATH = Join-Path (Get-Location) 'agent'
 
 `demo` 和默认 `trial` 使用离线模型及演示资料。`trial` 将数据库、记忆和心跳保存在指定目录，并输出继续操作的命令。
 
+## 交互演示
+
+用浏览器直接打开 `demo/` 下的页面：
+
+- [三端联动体验](demo/智云盒_三端联动体验.html)：电脑工作台、墨水屏和 3D 桌宠同步显示同一条变化。在墨水屏或桌宠机身三键上直接标为已看、延后 30 分钟或停止，电脑端同步更新并可撤销；左上角“体验重置”恢复初始关注与待看。
+- [项目跟进工作台](demo/智云盒_项目跟进工作台.html)：电脑端单独页面，包含动态、我的关注、稍后提醒、关注偏好和资料库。
+
+演示记录保存在浏览器本地存储。
+
 ## 连接自部署模型
 
 模型接口采用 OpenAI 兼容的 Chat Completions 协议。复制 [配置示例](config.example.ps1) 到 `config.local.ps1`，填写服务地址、模型名和密钥，在当前 PowerShell 窗口加载配置：
@@ -103,6 +112,7 @@ $watchId = '返回的watch_id'
 | `agent/zhiyunbox/` | Agent 运行源码 |
 | `agent/data/corpus/` | 13篇演示资料及索引 |
 | `agent/data/announcements/registry.json` | 公告主体与项目映射 |
+| `demo/` | 三端联动与电脑工作台交互演示 |
 | `agent/requirements*.txt` | 依赖版本及约束 |
 | `config.example.ps1` | 自部署模型的配置示例 |
 
